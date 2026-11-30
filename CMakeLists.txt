@@ -5,12 +5,12 @@ if(DEFINED LIB_PARENT_TARGET) # Use same target
   target_include_directories( ${LIB_PARENT_TARGET} PRIVATE include)
 
   target_sources( ${LIB_PARENT_TARGET} PRIVATE
-      src/Module_Template.c)
+      src/Lm_Hw_Comms.c)
 
 else() # Create new target
 
   # add name of the library
-  set(LIBRARY_NAME MODULETEMPLATE)
+  set(LIBRARY_NAME LMHWCOMMS)
 
   # Bare-metal toolchains (arm-none-eabi) cannot link a test executable without
   # startup code / linker script: let CMake's compiler check build a static lib instead.
@@ -25,31 +25,30 @@ else() # Create new target
     message(STATUS "[${LIBRARY_NAME}] stand-alone build: using cfg_ex/ and module_libs/")
 
     # Additional modules (fetched by west into module_libs/, eg: GenUtl)
-    #
-    # add_library(GENUTL STATIC
-    #   ${CMAKE_CURRENT_SOURCE_DIR}/module_libs/src/GenUtl.c
-    # )
-    # 
-    # target_include_directories(GENUTL PUBLIC
-    #   ${CMAKE_CURRENT_SOURCE_DIR}/module_libs/include
-    # )
-    # 
-    # target_link_libraries(${LIBRARY_NAME}_CFG PUBLIC GENUTL)
-
+    add_library(GENUTL STATIC
+      ${CMAKE_CURRENT_SOURCE_DIR}/module_libs/src/GenUtl.c
+    )
+    
+    target_include_directories(GENUTL PUBLIC
+      ${CMAKE_CURRENT_SOURCE_DIR}/module_libs/include
+    )
+    
     # Example configuration (mocked I2C callbacks)
     add_library(${LIBRARY_NAME}_CFG STATIC
-      ${CMAKE_CURRENT_SOURCE_DIR}/cfg_ex/Module_Template_Cfg.c
+      ${CMAKE_CURRENT_SOURCE_DIR}/cfg_ex/Lm_Hw_Comms_Cfg.c
     )
     target_include_directories(${LIBRARY_NAME}_CFG
       PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/cfg_ex
       PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include
     )
     
+    target_link_libraries(${LIBRARY_NAME}_CFG PUBLIC GENUTL)
+    
   endif()
 
   # add the library source files
   add_library(${LIBRARY_NAME} STATIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/Module_Template.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Lm_Hw_Comms.c
     # ...
   )
 
